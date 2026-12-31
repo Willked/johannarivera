@@ -270,6 +270,7 @@
         <div class="contenedor">
             <h2 class="seccion-titulo">Blog</h2>
             <p class="seccion-subtitulo">Artículos y reflexiones sobre educación y comunicación</p>
+            <div id="blogDestacado"></div>
             <div class="blog-grid" id="blogGrid">
                 <div class="blog-tarjeta">
                     <div class="blog-info">
@@ -367,6 +368,7 @@
 
         (function () {
             const blogGrid = document.getElementById('blogGrid');
+            const blogDestacado = document.getElementById('blogDestacado');
             const articulos = window.blogArticulos || [];
 
             if (!blogGrid) {
@@ -378,19 +380,64 @@
                 return;
             }
 
-            blogGrid.innerHTML = articulos.map((articulo) => {
+            const escapar = (texto) => String(texto === undefined || texto === null ? '' : texto)
+                .replace(/&/g, '&')
+                .replace(/</g, '<')
+                .replace(/>/g, '>')
+                .replace(/"/g, '"');
+
+            const boton = (articulo, clases, texto) => {
+                if (!articulo.url) {
+                    return '';
+                }
+
+                // Los artículos propios se abren en la misma pestaña; los externos (DOI) en una nueva.
+                const esExterno = articulo.externo !== false && /^https?:\/\//.test(articulo.url);
+                const atributos = esExterno ? ' target="_blank" rel="noopener noreferrer"' : '';
+
+                return `<a href="${escapar(articulo.url)}" class="${clases}"${atributos}>${texto}</a>`;
+            };
+
+            const destacados = articulos.filter((articulo) => articulo.featured);
+            const resto = articulos.filter((articulo) => !articulo.featured);
+
+            if (blogDestacado) {
+                blogDestacado.innerHTML = destacados.map((articulo) => {
+                    const meta = [articulo.date, articulo.readTime].filter(Boolean).map(escapar).join(' · ');
+                    const media = articulo.cover
+                        ? `<img src="${escapar(articulo.cover)}" alt="${escapar(articulo.author || articulo.title)}" loading="lazy">`
+                        : `<i class="fas ${escapar(articulo.icon || 'fa-pen-fancy')}"></i>`;
+
+                    return `
+                        <article class="blog-destacado">
+                            <div class="blog-destacado__media">${media}</div>
+                            <div class="blog-destacado__info">
+                                ${articulo.category ? `<p class="blog-etiqueta">${escapar(articulo.category)}</p>` : ''}
+                                ${meta ? `<p class="fecha">${meta}</p>` : ''}
+                                <h3>${escapar(articulo.title)}</h3>
+                                <p>${escapar(articulo.summary)}</p>
+                                ${boton(articulo, 'btn-primario blog-destacado__btn', 'Leer el artículo')}
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            blogGrid.innerHTML = resto.map((articulo) => {
                 const icono = articulo.icon || 'fa-pen-fancy';
-                const boton = articulo.url ? `<a href="${articulo.url}" class="btn-outline" target="_blank" rel="noopener noreferrer">Leer artículo</a>` : '';
+                const meta = articulo.date
+                    ? [articulo.category, articulo.date].filter(Boolean).map(escapar).join(' · ')
+                    : `${escapar(articulo.source)} · ${escapar(articulo.year)}`;
 
                 return `
                     <article class="blog-tarjeta">
-                        <div class="blog-imagen"><i class="fas ${icono}"></i></div>
+                        <div class="blog-imagen"><i class="fas ${escapar(icono)}"></i></div>
                         <div class="blog-info">
-                            <p class="fecha">${articulo.source} · ${articulo.year}</p>
-                            <h3>${articulo.title}</h3>
-                            <p>${articulo.summary}</p>
-                            <p><strong>Reflexión:</strong> ${articulo.reflection}</p>
-                            ${boton}
+                            <p class="fecha">${meta}</p>
+                            <h3>${escapar(articulo.title)}</h3>
+                            <p>${escapar(articulo.summary)}</p>
+                            <p><strong>Reflexión:</strong> ${escapar(articulo.reflection)}</p>
+                            ${boton(articulo, 'btn-outline', 'Leer artículo')}
                         </div>
                     </article>
                 `;
@@ -554,6 +601,25 @@
                 if (event.key === 'Escape' && isOpen()) {
                     close();
                 }
+            });
+        })();
+
+        (function () {
+            const menuToggle = document.getElementById('menuToggle');
+            const navMenu = document.getElementById('navMenu');
+
+            if (!menuToggle || !navMenu) {
+                return;
+            }
+
+            menuToggle.addEventListener('click', () => {
+                navMenu.classList.toggle('activo');
+            });
+
+            navMenu.querySelectorAll('a').forEach((enlace) => {
+                enlace.addEventListener('click', () => {
+                    navMenu.classList.remove('activo');
+                });
             });
         })();
     </script>
