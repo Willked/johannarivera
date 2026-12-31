@@ -1,6 +1,6 @@
 window.blogArticulos = [
   {
-    slug: "fin-de-anio",
+    slug: "mensaje-fin-de-anio",
     featured: true,
     externo: false,
     title: "Hagamos las cosas de corazón",
@@ -13,7 +13,7 @@ window.blogArticulos = [
     author: "Johanna Rivera Barragán",
     cover: "img/blog/retrato-johanna.jpg",
     icon: "fa-heart",
-    url: "articulo-fin-de-anio.html",
+    url: "mensaje-fin-de-anio.html",
     summary: "Al cerrar el año, una invitación a recuperar la gratitud, el valor de un abrazo sincero y la coherencia de hacer el bien cuando nadie nos está mirando.",
     reflection: "Que el 2027 nos enseñe a llegar tarde a las preocupaciones y temprano a los abrazos."
   },
